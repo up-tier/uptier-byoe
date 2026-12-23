@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens: EVERY surface and text colour in the UI comes from these
+variables (via the surface and text-text Tailwind colours), so the whole
+app follows the selected theme. Two themes only: dark (the default — the
+.dark class on <html>) and light (:root). Dark values are the app's
+original slate palette, unchanged; light values are the same slate scale
+read the other way. The .dark class is toggled on <html> by theme.ts. */
+:root {
+  color-scheme: light;
+  --surface-dark: 241 245 249;
+  --surface-card: 255 255 255;
+  --surface-border: 226 232 240;
+  --surface-muted: 71 85 105;
+  --surface-elevated: 248 250 252;
+  --surface-hover: 241 245 249;
+  --surface-input: 255 255 255;
+  --text-primary: 15 23 42;
+  --text-secondary: 51 65 85;
+  --text-muted: 71 85 105;
+  --scrollbar-thumb: 203 213 225;
+  --scrollbar-thumb-hover: 148 163 184;
+}
+.dark {
+  color-scheme: dark;
+  --surface-dark: 15 23 42;
+  --surface-card: 30 41 59;
+  --surface-border: 51 65 85;
+  --surface-muted: 148 163 184;
+  --surface-elevated: 39 52 73;
+  --surface-hover: 51 65 85;
+  --surface-input: 15 23 42;
+  --text-primary: 241 245 249;
+  --text-secondary: 203 213 225;
+  --text-muted: 148 163 184;
+  --scrollbar-thumb: 71 85 105;
+  --scrollbar-thumb-hover: 100 116 139;
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  
+  code, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Custom Scrollbar for desktop financial tables */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: rgb(var(--surface-dark));
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--scrollbar-thumb));
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--scrollbar-thumb-hover));
+}
+
+/* Dual-handle date-range slider (Backtest tab): two range inputs share
+   one track, so the inputs themselves must not block each other - only
+   their thumbs take pointer events. The track itself is drawn by the
+   component; the native tracks are hidden. */
+.date-range-slider input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.date-range-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  height: 1.25rem;
+  width: 1.25rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #16a34a;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+}
+.date-range-slider input[type='range']::-moz-range-thumb {
+  pointer-events: auto;
+  height: 1.25rem;
+  width: 1.25rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #16a34a;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+}
+.date-range-slider input[type='range']:disabled::-webkit-slider-thumb,
+.date-range-slider input[type='range']:disabled::-moz-range-thumb {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* UI ease-of-use (items 5, 9, 19): visible keyboard focus everywhere. */
+:focus-visible { outline: 2px solid #059669; outline-offset: 2px; border-radius: 2px; }

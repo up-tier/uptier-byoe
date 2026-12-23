@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+
+# Production builds
+dist/
+dist-electron/
+dist-demo/
+release/
+
+
+# Logs & temp
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+# Secrets & local data (security review 2026-11-27, issue 14)
+*.sqlite
+*.db
+*.key
+*.pem
+*backup*.json
+uptier-byoe.sqlite

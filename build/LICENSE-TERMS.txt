@@ -1,0 +1,25 @@
+TERMS OF USE - uptier BYOE
+Version 1 - 30 November 2026
+
+These terms are written in plain language. They are not legal advice, and they have not been reviewed by a lawyer. If you do not agree with them, do not install or use the software.
+
+1. What this software is
+uptier BYOE ("Bring Your Own ETF") is a local-first tool for building and rebalancing your own stock baskets. It is not investment advice, not a broker, and not a financial advisor. Nothing in the software, on uptier.com, or in anything the software produces is a recommendation to buy or sell any security.
+
+2. You trade at your own risk
+You are solely responsible for your orders, your positions, your losses, and your tax consequences. Trading stocks and ETFs involves risk, including the risk of losing money. Past performance - of any basket, backtest, or strategy the software shows - does not guarantee future results.
+
+3. No warranty; no liability
+The software is provided "as is", without warranty of any kind. To the fullest extent allowed by law, uptier and its author are not liable for any losses, damages, or errors - including software bugs, price-data errors, and errors by your broker or by any broker or MCP service connected to the software.
+
+4. Check every order
+You are responsible for checking every order before you place it: the security, the quantity, the price, and the account. Dry-run (paper) mode and order confirmations help you catch mistakes. They do not guarantee an outcome.
+
+5. Your credentials stay on your device
+Your brokerage credentials and tokens stay on your device. You are responsible for keeping your device and your accounts secure - including your operating-system login, disk encryption where available, and your broker's own security settings.
+
+6. Contact and governing law
+Questions about these terms: contact@uptier.com. These terms are governed by the laws of the State of California, USA.
+
+Agreement
+By installing or using uptier BYOE, you agree to these terms.

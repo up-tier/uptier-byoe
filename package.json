@@ -1,0 +1,66 @@
+{
+  "name": "uptier-byoe",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "Uptier BYOE (Bring Your Own ETF) - Local-First Portfolio Construction & Rebalancing Desktop App",
+  "author": {
+    "name": "Uptier",
+    "email": "contact@uptier.com",
+    "url": "https://uptier.com"
+  },
+  "license": "MIT",
+  "main": "dist-electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "check:packaged-renderer-assets": "node scripts/check-packaged-renderer-assets.mjs",
+    "package": "npm run build && electron-builder --publish never",
+    "package:win": "npm run build && electron-builder --win --publish never",
+    "package:win:nsis": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "package:win:appx": "npm run build && electron-builder --win appx --x64 --publish never",
+    "package:mac": "npm run build && electron-builder --mac --publish never",
+    "package:linux": "npm run build && electron-builder --linux --publish never",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit && eslint .",
+    "analyze": "ANALYZE=true npm run build"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "lucide-react": "^1.16.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sql.js": "^1.17.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "^22.13.1",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@types/sql.js": "^1.16.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "autoprefixer": "^10.4.20",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "postcss": "^8.5.1",
+    "rollup-plugin-visualizer": "^7.3.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^6.1.0",
+    "vite-plugin-electron": "^0.29.0",
+    "vite-plugin-electron-renderer": "^0.14.6",
+    "vitest": "^5.1.1"
+  },
+  "overrides": {
+    "minimatch": "^11.0.1"
+  }
+}

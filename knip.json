@@ -1,0 +1,1 @@
+{"$schema":"https://unpkg.com/knip@5/schema.json","entry":["electron/main.ts","electron/preload.ts"],"ignoreIssues":{"src/ui/store/useByoeStore.ts":["types"]},"project":["src/**/*.{ts,tsx}","electron/**/*.ts","tests/**/*.{ts,tsx}"]}

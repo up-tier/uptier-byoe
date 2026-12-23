@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "core-broad-market",
+      "name": "Core Broad Market",
+      "description": "A broadly diversified starting basket of large US companies and broad-market funds.",
+      "holdings": [
+        { "symbol": "VOO", "name": "Vanguard S&P 500 ETF", "weight": 25, "sector": "Diversified" },
+        { "symbol": "VTI", "name": "Vanguard Total Stock Market ETF", "weight": 20, "sector": "Diversified" },
+        { "symbol": "AAPL", "name": "Apple", "weight": 12, "sector": "Technology" },
+        { "symbol": "MSFT", "name": "Microsoft", "weight": 12, "sector": "Technology" },
+        { "symbol": "NVDA", "name": "NVIDIA", "weight": 10, "sector": "Technology" },
+        { "symbol": "AMZN", "name": "Amazon", "weight": 8, "sector": "Consumer Discretionary" },
+        { "symbol": "GOOGL", "name": "Alphabet", "weight": 7, "sector": "Communication Services" },
+        { "symbol": "BRK.B", "name": "Berkshire Hathaway", "weight": 6, "sector": "Financials" }
+      ]
+    },
+    {
+      "id": "dividend-growers",
+      "name": "Dividend Growers",
+      "description": "Dividend-paying large caps and dividend funds, tilted toward steady cash payouts.",
+      "holdings": [
+        { "symbol": "SCHD", "name": "Schwab US Dividend Equity ETF", "weight": 25, "sector": "Diversified" },
+        { "symbol": "VIG", "name": "Vanguard Dividend Appreciation ETF", "weight": 20, "sector": "Diversified" },
+        { "symbol": "JNJ", "name": "Johnson & Johnson", "weight": 10, "sector": "Health Care" },
+        { "symbol": "PG", "name": "Procter & Gamble", "weight": 10, "sector": "Consumer Staples" },
+        { "symbol": "KO", "name": "Coca-Cola", "weight": 10, "sector": "Consumer Staples" },
+        { "symbol": "PEP", "name": "PepsiCo", "weight": 9, "sector": "Consumer Staples" },
+        { "symbol": "XOM", "name": "Exxon Mobil", "weight": 8, "sector": "Energy" },
+        { "symbol": "HD", "name": "Home Depot", "weight": 8, "sector": "Consumer Discretionary" }
+      ]
+    },
+    {
+      "id": "tech-leaders",
+      "name": "Tech Leaders",
+      "description": "The largest US technology companies, for a growth-tilted starting basket.",
+      "holdings": [
+        { "symbol": "AAPL", "name": "Apple", "weight": 18, "sector": "Technology" },
+        { "symbol": "MSFT", "name": "Microsoft", "weight": 18, "sector": "Technology" },
+        { "symbol": "NVDA", "name": "NVIDIA", "weight": 16, "sector": "Technology" },
+        { "symbol": "GOOGL", "name": "Alphabet", "weight": 12, "sector": "Communication Services" },
+        { "symbol": "AMZN", "name": "Amazon", "weight": 12, "sector": "Consumer Discretionary" },
+        { "symbol": "META", "name": "Meta Platforms", "weight": 10, "sector": "Communication Services" },
+        { "symbol": "AVGO", "name": "Broadcom", "weight": 8, "sector": "Technology" },
+        { "symbol": "CRM", "name": "Salesforce", "weight": 6, "sector": "Technology" }
+      ]
+    },
+    {
+      "id": "value",
+      "name": "Value",
+      "description": "Large, established companies trading at modest valuations across sectors.",
+      "holdings": [
+        { "symbol": "BRK.B", "name": "Berkshire Hathaway", "weight": 15, "sector": "Financials" },
+        { "symbol": "JPM", "name": "JPMorgan Chase", "weight": 12, "sector": "Financials" },
+        { "symbol": "XOM", "name": "Exxon Mobil", "weight": 10, "sector": "Energy" },
+        { "symbol": "JNJ", "name": "Johnson & Johnson", "weight": 10, "sector": "Health Care" },
+        { "symbol": "PG", "name": "Procter & Gamble", "weight": 10, "sector": "Consumer Staples" },
+        { "symbol": "WMT", "name": "Walmart", "weight": 10, "sector": "Consumer Staples" },
+        { "symbol": "BAC", "name": "Bank of America", "weight": 10, "sector": "Financials" },
+        { "symbol": "CVX", "name": "Chevron", "weight": 10, "sector": "Energy" },
+        { "symbol": "VZ", "name": "Verizon", "weight": 7, "sector": "Communication Services" },
+        { "symbol": "KO", "name": "Coca-Cola", "weight": 6, "sector": "Consumer Staples" }
+      ]
+    },
+    {
+      "id": "healthcare",
+      "name": "Healthcare",
+      "description": "Large US healthcare companies, from insurers and drug makers to biotech.",
+      "holdings": [
+        { "symbol": "UNH", "name": "UnitedHealth", "weight": 18, "sector": "Health Care" },
+        { "symbol": "JNJ", "name": "Johnson & Johnson", "weight": 16, "sector": "Health Care" },
+        { "symbol": "LLY", "name": "Eli Lilly", "weight": 14, "sector": "Health Care" },
+        { "symbol": "ABBV", "name": "AbbVie", "weight": 12, "sector": "Health Care" },
+        { "symbol": "PFE", "name": "Pfizer", "weight": 10, "sector": "Health Care" },
+        { "symbol": "MRK", "name": "Merck", "weight": 10, "sector": "Health Care" },
+        { "symbol": "AMGN", "name": "Amgen", "weight": 10, "sector": "Health Care" },
+        { "symbol": "GILD", "name": "Gilead Sciences", "weight": 10, "sector": "Health Care" }
+      ]
+    },
+    {
+      "id": "energy-industrials",
+      "name": "Energy & Industrials",
+      "description": "Energy producers and industrial leaders, for a cyclical starting basket.",
+      "holdings": [
+        { "symbol": "XOM", "name": "Exxon Mobil", "weight": 16, "sector": "Energy" },
+        { "symbol": "CVX", "name": "Chevron", "weight": 14, "sector": "Energy" },
+        { "symbol": "CAT", "name": "Caterpillar", "weight": 12, "sector": "Industrials" },
+        { "symbol": "HON", "name": "Honeywell", "weight": 12, "sector": "Industrials" },
+        { "symbol": "GE", "name": "GE Aerospace", "weight": 12, "sector": "Industrials" },
+        { "symbol": "UNP", "name": "Union Pacific", "weight": 12, "sector": "Industrials" },
+        { "symbol": "COP", "name": "ConocoPhillips", "weight": 10, "sector": "Energy" },
+        { "symbol": "LMT", "name": "Lockheed Martin", "weight": 12, "sector": "Industrials" }
+      ]
+    },
+    {
+      "id": "esg-broad-market",
+      "name": "ESG-Tilted Broad Market",
+      "description": "Broad-market ESG funds plus large companies with strong ESG screens, as a starting basket.",
+      "holdings": [
+        { "symbol": "ESGU", "name": "iShares ESG Aware MSCI USA ETF", "weight": 30, "sector": "Diversified" },
+        { "symbol": "VSGX", "name": "Vanguard ESG International Stock ETF", "weight": 15, "sector": "Diversified" },
+        { "symbol": "AAPL", "name": "Apple", "weight": 12, "sector": "Technology" },
+        { "symbol": "MSFT", "name": "Microsoft", "weight": 12, "sector": "Technology" },
+        { "symbol": "NVDA", "name": "NVIDIA", "weight": 10, "sector": "Technology" },
+        { "symbol": "NEE", "name": "NextEra Energy", "weight": 11, "sector": "Utilities" },
+        { "symbol": "MA", "name": "Mastercard", "weight": 10, "sector": "Financials" }
+      ]
+    },
+    {
+      "id": "small-cap-tilt",
+      "name": "Small-Cap Tilt",
+      "description": "Small-cap funds with a large-cap core, for a size-tilted starting basket.",
+      "holdings": [
+        { "symbol": "VB", "name": "Vanguard Small-Cap ETF", "weight": 25, "sector": "Diversified" },
+        { "symbol": "IJR", "name": "iShares Core S&P Small-Cap ETF", "weight": 25, "sector": "Diversified" },
+        { "symbol": "VTI", "name": "Vanguard Total Stock Market ETF", "weight": 20, "sector": "Diversified" },
+        { "symbol": "IWM", "name": "iShares Russell 2000 ETF", "weight": 15, "sector": "Diversified" },
+        { "symbol": "AAPL", "name": "Apple", "weight": 5, "sector": "Technology" },
+        { "symbol": "MSFT", "name": "Microsoft", "weight": 5, "sector": "Technology" },
+        { "symbol": "NVDA", "name": "NVIDIA", "weight": 5, "sector": "Technology" }
+      ]
+    }
+  ]
+}

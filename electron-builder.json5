@@ -1,0 +1,118 @@
+/**
+ * Electron Builder Packaging Configuration for Uptier BYOE
+ * AppId: com.uptier.byoe
+ * Website: uptier.com
+ *
+ * Code signing: NOT configured. No signing certificate has been supplied,
+ * so the macOS and Windows installers are unsigned. Users verify a download
+ * with the SHA-256 checksums file published alongside it (see SECURITY.md).
+ * If a certificate is supplied later, add the signing identity here
+ * (mac.identity / win.certificateFile) or via the CSC_LINK / CSC_KEY_PASSWORD
+ * environment variables; do not commit the certificate itself. There is no
+ * auto-updater; users download new releases manually and verify the checksum.
+ *
+ * Microsoft Store: the Windows "appx" target below is an ADDITIONAL target
+ * alongside the existing NSIS .exe (which is unchanged). Partner Center
+ * accepts AppX/MSIX and Microsoft re-signs the package for the Store, so no
+ * signing certificate is needed for that route. Nothing has been submitted
+ * to the Store yet; see the PLACEHOLDER identity note on the "appx" block.
+ */
+{
+  "appId": "com.uptier.byoe",
+  "productName": "Uptier BYOE",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**",
+    "dist-electron/**",
+    // OPT-4 (second review): vite-plugin-electron always emits ESM
+    // twins (main.es.js / preload.es.js) next to the .cjs bundles —
+    // its default formats:["es"] (from package.json "type":"module")
+    // is array-concatenated with the CJS pin in vite.config.ts, so
+    // both formats come out of every build and user config cannot
+    // suppress the ESM one. They are never loaded (package.json "main"
+    // is dist-electron/main.cjs); keep them out of the installer so an
+    // unused ESM entry can never be mistaken for the real one (the
+    // v0.2.6 "require is not defined" species).
+    "!dist-electron/*.es.js"
+  ],
+  "extraResources": [ { "from": "build/icon.png", "to": "build/icon.png" },
+    {
+      "from": "node_modules/sql.js/dist/sql-wasm.wasm",
+      "to": "sql-wasm.wasm"
+    }
+  ],
+  "win": {
+    "icon": "build/icon.ico",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      },
+      {
+        // Microsoft Store package (additional target; NSIS above is unchanged).
+        "target": "appx",
+        "arch": ["x64"]
+      }
+    ]
+  },
+  // Terms of Use shown as the installer's license text (Windows NSIS license page).
+  "nsis": {
+    "license": "build/LICENSE-TERMS.txt"
+  },
+  // Microsoft Store (AppX) packaging.
+  //
+  // PLACEHOLDER IDENTITY — REPLACE ALL THREE VALUES BEFORE SUBMISSION.
+  // The Partner Center account / name reservation does not exist yet, so the
+  // three identity values below are placeholders for local/CI verification
+  // only and a package built with them is NOT submittable. Once the app name
+  // is reserved in Partner Center, copy the values from
+  // Partner Center > Product identity into exactly these three fields:
+  //   1. "identityName"         <- Package/Identity/Name
+  //   2. "publisher"            <- Package/Identity/Publisher (a "CN=..." value)
+  //   3. "publisherDisplayName" <- Package/Properties/PublisherDisplayName
+  // Nothing else in this block needs to change for submission.
+  //
+  // Version: the Store requires a four-part version ending in .0 (the fourth
+  // component is reserved for Store use). With "setBuildNumber": false,
+  // electron-builder maps the package.json version onto that form, e.g.
+  // app version 0.3.0 -> AppX manifest version 0.3.0.0, without changing the
+  // version used by the NSIS/macOS targets. Do not set it to true for Store
+  // builds.
+  //
+  // Tile/logo assets live in build/appx/ and are generated from the existing
+  // build/icon.png by scripts/generate-appx-assets.py (do not hand-edit the
+  // PNGs; re-run that script if the icon changes).
+  "appx": {
+    "identityName": "uptier.BYOE", // PLACEHOLDER — replace with Partner Center Package/Identity/Name
+    "publisher": "CN=uptier", // PLACEHOLDER — replace with Partner Center Package/Identity/Publisher
+    "publisherDisplayName": "uptier", // PLACEHOLDER — replace with Partner Center Package/Properties/PublisherDisplayName
+    "displayName": "Uptier BYOE",
+    "applicationId": "BYOE",
+    "setBuildNumber": false,
+    "languages": ["en-US"]
+  },
+  "mac": {
+    "icon": "build/icon.icns",
+    "target": [
+      {
+        "target": "dmg",
+        "arch": ["x64", "arm64"]
+      }
+    ],
+    "category": "public.app-category.finance"
+  },
+  // Terms of Use shown as the license agreement when the DMG is mounted.
+  "linux": {
+    "icon": "build/icon.png",
+    "target": [
+      "AppImage",
+      "deb"
+    ],
+    "category": "Finance"
+  },
+  "dmg": {
+    "license": "build/LICENSE-TERMS.txt"
+  }
+}

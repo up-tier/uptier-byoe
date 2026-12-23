@@ -1,0 +1,244 @@
+# Public release build for Uptier BYOE.
+#
+# This is the ONLY workflow published with the public source mirror. It
+# builds every release installer from the public source on GitHub-hosted
+# runners, so a release binary is traceable to the exact public commit
+# that produced it (the origin-verification requirement for SignPath
+# Foundation code signing). It never creates a tag or a release and
+# never publishes anything: installers are uploaded as run artifacts
+# only, for the maintainer to move to the downloads repository after
+# the signing approval below.
+#
+# Manual dispatch only. A release is a deliberate maintainer decision:
+# sync the source, dispatch this workflow, approve the SignPath signing
+# request, then publish the signed artifacts with checksums.
+#
+# Windows signing (SignPath): the unsigned NSIS installer is uploaded
+# as an artifact first, because the official SignPath action submits a
+# GitHub artifact by id and SignPath verifies that artifact's origin
+# (repository, workflow, commit) before signing. Signing runs only
+# when the maintainer dispatches with sign_windows=true AND the
+# SignPath configuration exists. Until the SignPath Foundation
+# application is approved, these values do not exist and signing is
+# skipped with a clear log notice instead of failing the build:
+#   secret  SIGNPATH_API_TOKEN
+#   vars    SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
+#           SIGNPATH_SIGNING_POLICY_SLUG,
+#           SIGNPATH_ARTIFACT_CONFIGURATION_SLUG
+# Dispatching with sign_windows=true before they are set fails fast,
+# so a release can never silently ship an unsigned Windows installer
+# that was meant to be signed.
+#
+# macOS and Linux installers are built here too, for one traceable
+# origin for every release binary. SignPath signs Windows PE files
+# only; macOS signing/notarization is a separate Apple process and is
+# not done by this workflow.
+#
+# Do not add a run-cleanup job here: the run history is part of the
+# public build provenance.
+name: Release build (public)
+
+on:
+  workflow_dispatch:
+    inputs:
+      sign_windows:
+        description: 'Submit the Windows installer to SignPath for signing (requires the SignPath secret/variables; a human approves the request in SignPath)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test and build
+    # Guard: this file is authored alongside the app source and synced
+    # to the public mirror; it must only ever run there.
+    if: github.repository == 'up-tier/uptier-byoe'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm run test
+      - name: Build app
+        run: npm run build
+      - name: Verify packaged renderer assets resolve
+        run: npm run check:packaged-renderer-assets
+
+  package-windows:
+    name: Package Windows (NSIS) and sign via SignPath
+    if: github.repository == 'up-tier/uptier-byoe'
+    runs-on: windows-latest
+    needs: test
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - name: Cache Electron downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: ${{ runner.os }}-electron-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-electron-
+      - name: Install dependencies
+        run: npm ci
+      # NSIS only: the AppX/MSIX package is a separate distribution
+      # channel and is not part of the signed direct-download release.
+      - name: Package Windows NSIS installer (unsigned)
+        run: npm run package:win:nsis
+      - name: List Windows installer
+        shell: bash
+        run: ls -lh release/*.exe
+      # The artifact upload must come before signing: SignPath takes
+      # the artifact id and verifies its origin against this run.
+      - name: Upload unsigned Windows installer artifact
+        id: upload-unsigned-windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
+      - name: Check SignPath configuration
+        env:
+          SIGN_REQUESTED: ${{ inputs.sign_windows }}
+          SIGNPATH_CONFIGURED: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' && vars.SIGNPATH_PROJECT_SLUG != '' && vars.SIGNPATH_SIGNING_POLICY_SLUG != '' && vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG != '' }}
+        shell: pwsh
+        run: |
+          if ($env:SIGN_REQUESTED -eq 'true' -and $env:SIGNPATH_CONFIGURED -ne 'true') {
+            Write-Error 'sign_windows=true but SignPath is not configured yet. Set the SIGNPATH_API_TOKEN secret and the SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_SIGNING_POLICY_SLUG and SIGNPATH_ARTIFACT_CONFIGURATION_SLUG variables (they exist only after SignPath Foundation approval), then re-dispatch.'
+            exit 1
+          }
+          if ($env:SIGNPATH_CONFIGURED -ne 'true') {
+            Write-Host '::notice::SignPath signing skipped: SIGNPATH_API_TOKEN secret and/or SIGNPATH_* variables are not set yet (pending SignPath Foundation approval). The windows-unsigned artifact is a verification build only and must not be published as a signed release.'
+          } elseif ($env:SIGN_REQUESTED -ne 'true') {
+            Write-Host '::notice::SignPath is configured but sign_windows=false, so no signing request was submitted.'
+          } else {
+            Write-Host 'SignPath configured and signing requested; submitting the signing request. A human must approve it in SignPath.'
+          }
+      # Official SignPath action. Inputs per SignPath documentation
+      # (trusted build systems / GitHub): api-token, organization-id,
+      # project-slug, signing-policy-slug,
+      # artifact-configuration-slug, github-artifact-id,
+      # wait-for-completion, output-artifact-directory.
+      # wait-for-completion is true so this run only succeeds once a
+      # human has approved the request and the signed artifact is
+      # back; the timeout allows time for that manual approval.
+      - name: Submit Windows installer to SignPath for signing
+        if: ${{ inputs.sign_windows }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.upload-unsigned-windows.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+      - name: Verify signed Windows installer was returned
+        if: ${{ inputs.sign_windows }}
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem -Path signed -Recurse -Filter *.exe
+          if (-not $signed) { Write-Error 'SignPath returned no .exe in the signed directory.'; exit 1 }
+          $signed | ForEach-Object { Write-Host "Signed installer: $($_.FullName) ($($_.Length) bytes)" }
+      - name: Upload signed Windows installer artifact
+        if: ${{ inputs.sign_windows }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-signed
+          path: signed/
+          if-no-files-found: error
+          retention-days: 14
+
+  package-macos:
+    name: Package macOS
+    if: github.repository == 'up-tier/uptier-byoe'
+    runs-on: macos-latest
+    needs: test
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - name: Cache Electron downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: ${{ runner.os }}-electron-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-electron-
+      - name: Install dependencies
+        run: npm ci
+      - name: Package macOS installers
+        run: npm run package:mac
+      - name: Upload macOS installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-installers
+          path: release/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  package-linux:
+    name: Package Linux
+    if: github.repository == 'up-tier/uptier-byoe'
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - name: Cache Electron downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cache/electron
+            ~/.cache/electron-builder
+          key: ${{ runner.os }}-electron-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-electron-
+      - name: Install dependencies
+        run: npm ci
+      - name: Package Linux installers
+        run: npm run package:linux
+      - name: Upload Linux installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-installers
+          path: |
+            release/*.AppImage
+            release/*.deb
+          if-no-files-found: error
+          retention-days: 14
